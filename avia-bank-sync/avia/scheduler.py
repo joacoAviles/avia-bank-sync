@@ -34,8 +34,24 @@ class AviaScheduler:
                         timezone=self.settings.timezone),
             id="daily-sync", max_instances=1, coalesce=True, misfire_grace_time=6 * 3600,
         )
+        from . import oportunicars
+        d = oportunicars.destino()
+        for i, (hh, mm) in enumerate(d.horas if d else ()):
+            self._s.add_job(self.oportunicars, CronTrigger(hour=hh, minute=mm, timezone=self.settings.timezone),
+                            id=f"oportunicars-{i}", max_instances=1, coalesce=True, misfire_grace_time=3 * 3600)
         self._s.start()
         log.info("scheduler iniciado", extra={"next_run": str(self.next_run_time())})
+
+    def oportunicars(self) -> None:
+        """Lee la cartola BICE y la envía a Oportunicars; si falla, avisa por el webhook."""
+        from . import oportunicars
+        res = oportunicars.ejecutar(self.service.engine)
+        if res.get("estado") not in ("enviada", "desactivado") and self.settings.notify_webhook_url:
+            try:
+                httpx.post(self.settings.notify_webhook_url, timeout=10,
+                           content=f"AVIA → Oportunicars: {res.get('estado')} — {res.get('motivo', '')}"[:300].encode())
+            except httpx.HTTPError:
+                log.warning("webhook de notificación falló")
 
     def shutdown(self) -> None:
         """Detiene el scheduler."""

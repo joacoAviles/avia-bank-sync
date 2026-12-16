@@ -1,0 +1,96 @@
+Cartola provisoria
+Resumen del periodo
+Elige una cuenta
+Cuenta Corriente MN Nº 24-00518-6
+Hasta el
+16 diciembre 2026
+Moneda
+Pesos
+Saldo disponible
+CLP 6.938.086
+Total cargos
+CLP 36.874.875
+Total abonos
+CLP 33.812.961
+Saldo inicial
+CLP 10.000.000
+Sobregiro disponible
+CLP 0
+Retenciones último día
+CLP 0
+Retenciones anteriores
+CLP 0
+Saldo contable
+CLP 6.938.086
+Fecha
+Tipo
+N° operación
+Descripción
+Monto
+Saldo contable
+16 dic 2026	
+Cargos
+20577939	
+Transf. a terceros vía Internet a cuenta 989252437 Scotiabank Chile, José Tomás Molina, Rut 17.088.502-3, el 15-12-2026 a las 16:41:22
+CLP 5.700.000
+CLP 6.938.086
+16 dic 2026	
+Cargos
+20574556	
+Transf. a terceros vía Internet a cuenta 1023740638 Mercado Pago, Oportuni Cars SpA, Rut 78.331.651-K, el 15-12-2026 a las 15:54:34
+CLP 1.000.000
+CLP 12.638.086
+16 dic 2026	
+Abonos
+208973370	
+Abono por transferencia de Alex Gerardo Renner Rut 13.506.913-2 desde Chile el 15/12/2026 a las 15:42
+CLP 96.961
+CLP 13.638.086
+16 dic 2026	
+Abonos
+208910110	
+Abono por transferencia de Apicola Carlos Gonzalez Lobo E.I.R Rut 77.439.409-5 desde Chile el 15/12/2026 a las 15:40
+CLP 3.380.000
+CLP 13.541.125
+16 dic 2026	
+Abonos
+208604040	
+Abono por transferencia de Apicola Carlos Gonzalez Lobo E.I.R Rut 77.439.409-5 desde Chile el 15/12/2026 a las 15:25
+CLP 5.000.000
+CLP 10.161.125
+16 dic 2026	
+Abonos
+208464630	
+Abono por transferencia de Apicola Carlos Gonzalez Lobo E.I.R Rut 77.439.409-5 desde Chile el 15/12/2026 a las 15:23
+CLP 5.000.000
+CLP 5.161.125
+16 dic 2026	
+Abonos
+208322880	
+Abono por transferencia de Apicola Carlos Gonzalez Lobo E.I.R Rut 77.439.409-5 desde Chile el 15/12/2026 a las 15:21
+CLP 5.000.000
+CLP 161.125
+16 dic 2026	
+Abonos
+208357100	
+Abono por transferencia de Apicola Carlos Gonzalez Lobo E.I.R Rut 77.439.409-5 desde Chile el 15/12/2026 a las 15:19
+CLP 5.000.000
+CLP -4.838.875
+16 dic 2026	
+Abonos
+210517608	
+Abono por transferencia de MAURICIO HERNAN MORENO RODRIGUEZ Rut 13.441.760-9 desde Santander el 15/12/2026 a las 15:01
+CLP 4.800.000
+CLP -9.838.875
+15 dic 2026	
+Cargos
+265374259	
+Transf. via Internet a cuenta 1380231105 B.Chile Alex Renner, 0135069132, desde OPORTUNI CARS SPA, 078331651K Ref: , el 15/12/2026 a las 15:34:17
+CLP 17.814.426
+CLP -14.638.875
+
+Anterior
+
+Siguiente
+Filas por página
+10

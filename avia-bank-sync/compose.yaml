@@ -47,7 +47,7 @@ services:
       AVIA_DATABASE_URL_FILE: /run/secrets/database_url
       AVIA_API_TOKEN_FILE: /run/secrets/api_token
       AVIA_ENCRYPTION_KEYS_FILE: /run/secrets/encryption_keys
-      AVIA_ENABLED_CONNECTORS: ${AVIA_ENABLED_CONNECTORS:-sandbox,banco_chile,itau,ripley,banco_estado,mercado_pago}
+      AVIA_ENABLED_CONNECTORS: ${AVIA_ENABLED_CONNECTORS:-sandbox,banco_chile,itau,ripley,banco_estado,mercado_pago,bice}
       AVIA_MP_ACCESS_TOKEN: ${AVIA_MP_ACCESS_TOKEN:-}
       AVIA_DAILY_SYNC_HOUR: ${AVIA_DAILY_SYNC_HOUR:-6}
       AVIA_DAILY_SYNC_MINUTE: ${AVIA_DAILY_SYNC_MINUTE:-15}
@@ -55,6 +55,11 @@ services:
       AVIA_INITIAL_HISTORY_DAYS: ${AVIA_INITIAL_HISTORY_DAYS:-90}
       AVIA_ACTUAL_RUNNER_URL: http://avia-runner:8090
       AVIA_NOTIFY_WEBHOOK_URL: ${AVIA_NOTIFY_WEBHOOK_URL:-}
+      # Cartola BICE → Oportunicars (vacío = desactivado)
+      OPORTUNICARS_ROBOT_SECRET: ${OPORTUNICARS_ROBOT_SECRET:-}
+      OPORTUNICARS_HORAS: ${OPORTUNICARS_HORAS:-09:20,18:20}
+      OPORTUNICARS_BICE_CUENTA: ${OPORTUNICARS_BICE_CUENTA:-24-00518-6}
+      OPORTUNICARS_CUENTA_ID: ${OPORTUNICARS_CUENTA_ID:-CTA-BANCO-CHILE}
     secrets: [database_url, api_token, encryption_keys]
     networks:
       avia_internal: {}

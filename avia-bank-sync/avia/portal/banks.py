@@ -96,6 +96,21 @@ PORTALS: dict[str, PortalConfig] = {
         login_url_markers=("web.bancoripley.cl/login", "web.bancoripley.cl/onboarding"),
         notes="reCAPTCHA v3 invisible: el banco puede rechazar el ingreso automatizado.",
     ),
+    # Nuevo Portal Empresas (banking.bice.cl) con login Keycloak en login.bice.cl: #username / #password / #kc-login.
+    # Verificado el 2026-12-16 sobre la página pública de login (sin iniciar sesión).
+    "bice": PortalConfig(
+        bank_id="bice",
+        name="Banco BICE · Empresas",
+        login_url="https://banking.bice.cl/",
+        rut_selector="#username",
+        password_selector="#password",
+        submit_selector="#kc-login",
+        rut_style="dash",
+        success_url=re.compile(r"^https://banking\.bice\.cl/", re.I),
+        login_url_markers=("login.bice.cl",),
+        error_selectors=('[role="alert"]', ".alert-error", "#input-error", '[class*="error"]'),
+        notes="Keycloak. Si el titular tiene varias empresas, el portal puede pedir elegir una (vista en vivo).",
+    ),
 }
 
 

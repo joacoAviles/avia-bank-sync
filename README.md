@@ -1,6 +1,6 @@
 # AVIA Bank Sync
 
-Bancos chilenos (Banco de Chile, Itaú, Ripley) dentro de Actual Budget.
+Bancos chilenos (Banco de Chile, Itaú, Ripley, BICE Empresas) dentro de Actual Budget. La cartola BICE también se envía sola a Oportunicars (ver `avia-bank-sync/docs/BICE.md`).
 
 - `avia-bank-sync/` — servicio AVIA (FastAPI + PostgreSQL + login por portal)
 - `actual-avia-integration/` — parche de Actual (proveedor «Bancos chilenos») + runner

@@ -83,7 +83,7 @@ Configuración por variables de entorno. Sin valores secretos por defecto.
 
 ### `avia-bank-sync/avia/connectors/__init__.py`
 Registro de conectores.
-- `get_connector_class(key)` · L22 — Clase del conector por su clave de REGISTRY (p. ej. 'banco_chile').
+- `get_connector_class(key)` · L24 — Clase del conector por su clave de REGISTRY (p. ej. 'banco_chile').
 
 ### `avia-bank-sync/avia/connectors/bancochile.py`
 Banco de Chile (Mi Banco Chile personas): lectura de cuentas, saldos y movimientos.
@@ -121,6 +121,36 @@ Contrato común de conectores bancarios.
   - `get_balances(accounts)` · L123 — Saldos de las cuentas pedidas.
   - `get_transactions(account, since)` · L127 — Movimientos de una cuenta desde una fecha.
   - `refresh_authorization()` · L130 — Renueva la autorización; por defecto no se puede y pide reautorizar.
+
+### `avia-bank-sync/avia/connectors/bice.py`
+Banco BICE · Nuevo Portal Empresas (banking.bice.cl): cartola provisoria de la cuenta corriente.
+- `clp(s)` · L40 — '5.700.000' | '-4.838.875' → entero; None si no es un monto chileno.
+- `_flat(text)` · L53 — Texto en una sola línea con espacios simples.
+- **clase `Movimiento`** · L59 — Una línea de la cartola, ya en orden cronológico.
+  - `key()` · L68 — Identidad de la línea (la misma operación puede repetirse entre páginas).
+  - `as_oportunicars()` · L72 — Fila en el formato del importador de cartolas de Oportunicars.
+- **clase `Cartola`** · L79 — Cartola provisoria leída: encabezado + movimientos cronológicos + chequeos.
+  - `opening()` · L90 — Saldo antes de la línea más antigua leída.
+  - `complete()` · L98 — El saldo de partida calza con el «Saldo inicial» del período (no faltan páginas antiguas).
+  - `chain_errors()` · L102 — Líneas (1..n) donde el saldo no calza con el anterior ± monto.
+- `parse_rows(text)` · L112 — Movimientos de un texto de cartola, en el orden en que aparecen (más nuevo primero).
+- `parse_header(text, c)` · L128 — Completa número de cuenta, fecha de corte y saldos del encabezado.
+- `parse_pages(texts)` · L141 — Une las páginas leídas (cada una más nueva → más antigua) en una cartola cronológica sin repetidos.
+- `_click_text(page, pattern, timeout)` · L156 — Clic en el primer elemento visible cuyo texto calce con el patrón (links, botones y menú).
+- `_body(page)` · L172 — Texto visible de la página.
+- `_on_cartola(page)` · L180 — La página muestra la tabla de la cartola provisoria.
+- `open_cartola(page, account_number)` · L186 — Lleva la página a «Cartola provisoria» de la cuenta pedida.
+- `_choose_account(page, number)` · L208 — Elige la cuenta en «Elige una cuenta» si no está ya elegida.
+- `_max_rows_per_page(page)` · L231 — Sube «Filas por página» al máximo disponible (menos páginas que recorrer).
+- `_next_page(page)` · L250 — Pasa a la página siguiente; False si no hay o el botón está deshabilitado.
+- `read_cartola(page, account_number)` · L270 — Abre la cartola y lee todas sus páginas.
+- **clase `BicePortal`**(PortalConnector) · L290 — Conector Banco BICE (Nuevo Portal Empresas): cuenta corriente desde la cartola provisoria.
+  - `__init__(credentials, account_number)` · L297 — Guarda credenciales y, si se indica, la cuenta a leer (si no, la que muestre el portal).
+  - `authenticate()` · L304 — La sesión se prueba al abrir el portal.
+  - `cartola()` · L308 — Lee (una vez por ejecución) la cartola provisoria completa.
+  - `get_accounts()` · L316 — La cuenta corriente de la cartola.
+  - `get_balances(accounts)` · L323 — Saldo contable y disponible del encabezado.
+  - `get_transactions(account, since)` · L330 — Movimientos contabilizados de la cartola desde la fecha pedida.
 
 ### `avia-bank-sync/avia/connectors/mercadopago.py`
 Mercado Pago (cuenta personal) por la API oficial de reportes.
@@ -257,12 +287,22 @@ Logs JSON estructurados. Nunca registrar credenciales ni detalle financiero comp
   - `format(record)` · L26 — Arma el JSON con hora, nivel, mensaje y extras redactados.
 - `setup_logging(level)` · L42 — Configura logs JSON a stdout y baja el ruido de uvicorn.access.
 
+### `avia-bank-sync/avia/oportunicars.py`
+Envío automático de la cartola BICE a Oportunicars (admin.oportunicars.cl).
+- **clase `Destino`** · L42 — A dónde y cómo se envía la cartola.
+- `destino()` · L51 — Configuración desde el entorno; None si falta la clave del robot (envío desactivado).
+- `lotes(c)` · L66 — Divide la cartola en envíos de hasta LOTE líneas, cada uno con su saldo de partida encadenado.
+- `enviar(d, c, cliente)` · L76 — Envía la cartola por lotes y devuelve cuántos movimientos eran nuevos y cuántos ya estaban.
+- `conexion_bice()` · L102 — La conexión BICE activa más reciente.
+- `ejecutar(engine, d, solo_leer)` · L109 — Lee la cartola BICE con la conexión guardada y la envía; registra el resultado en la bitácora de AVIA.
+- `main(argv)` · L141 — Ejecución manual: lee la cartola BICE y la envía (o solo la lee con --prueba).
+
 ### `avia-bank-sync/avia/portal/banks.py`
 Configuración de login de cada portal bancario.
 - **clase `PortalConfig`** · L15 — Cómo entrar al portal de un banco: URL, selectores, formato de RUT y señales de éxito.
   - `is_success(url)` · L34 — La URL indica sesión iniciada (y no es la de login).
   - `is_login(url)` · L38 — La URL es una página de login.
-- `host_of(url)` · L102 — Dominio de una URL.
+- `host_of(url)` · L117 — Dominio de una URL.
 
 ### `avia-bank-sync/avia/portal/client.py`
 Cliente de portal: reutiliza la sesión guardada y llama a las APIs del propio portal.
@@ -330,11 +370,12 @@ Scheduler: sincronización diaria en America/Santiago y aviso al runner de Actua
   - `__init__(settings, service)` · L18 — Prepara APScheduler en la zona horaria configurada.
   - `running()` · L25 — Si el scheduler está corriendo.
   - `start()` · L29 — Programa la sincronización diaria y arranca.
-  - `shutdown()` · L40 — Detiene el scheduler.
-  - `next_run_time()` · L45 — Próxima ejecución programada.
-  - `daily()` · L50 — Sincroniza todo si hay conexiones y luego avisa al runner.
-  - `after_sync(result)` · L61 — Tras sincronizar los bancos, pedir al runner que Actual importe (vía su propio bank sync).
-  - `_notify(result)` · L74 — Si la sincronización no salió bien, avisa por AVIA_NOTIFY_WEBHOOK_URL (compatible con ntfy).
+  - `oportunicars()` · L45 — Lee la cartola BICE y la envía a Oportunicars; si falla, avisa por el webhook.
+  - `shutdown()` · L56 — Detiene el scheduler.
+  - `next_run_time()` · L61 — Próxima ejecución programada.
+  - `daily()` · L66 — Sincroniza todo si hay conexiones y luego avisa al runner.
+  - `after_sync(result)` · L77 — Tras sincronizar los bancos, pedir al runner que Actual importe (vía su propio bank sync).
+  - `_notify(result)` · L90 — Si la sincronización no salió bien, avisa por AVIA_NOTIFY_WEBHOOK_URL (compatible con ntfy).
 
 ### `avia-bank-sync/avia/service.py`
 Casos de uso consumidos por la API (y por pruebas).
@@ -429,6 +470,20 @@ _(sin docstring de módulo)_
 - `test_delete_connection_removes_secret_keeps_history(service)` · L279 — prueba: delete connection removes secret keeps history
 - `test_sync_without_movements(service, monkeypatch)` · L288 — prueba: sync without movements
 
+### `avia-bank-sync/tests/unit/test_bice.py`
+_(sin docstring de módulo)_
+- `test_lee_la_pagina_real_en_orden_cronologico()` · L16 — prueba: lee la pagina real en orden cronologico
+- `test_paginas_repetidas_no_duplican_y_se_ordenan()` · L30 — prueba: paginas repetidas no duplican y se ordenan
+- `test_cartola_completa_cuando_el_saldo_inicial_calza()` · L38 — prueba: cartola completa cuando el saldo inicial calza
+- `test_no_confunde_otros_textos()` · L43 — prueba: no confunde otros textos
+- `test_portal_bice_configurado()` · L47 — prueba: portal bice configurado
+- `test_conector_entrega_cuenta_saldo_y_movimientos()` · L53 — prueba: conector entrega cuenta saldo y movimientos
+- `_destino()` · L65
+- `test_envia_por_lotes_encadenados(monkeypatch)` · L70 — prueba: envia por lotes encadenados
+- `test_clave_rechazada_y_error_del_servidor()` · L89 — prueba: clave rechazada y error del servidor
+- `test_no_envia_si_la_cartola_no_cuadra()` · L98 — prueba: no envia si la cartola no cuadra
+- `test_destino_desde_el_entorno(monkeypatch)` · L105 — prueba: destino desde el entorno
+
 ### `avia-bank-sync/tests/unit/test_mapa_codigo.py`
 El mapa del código (MAPA-CODIGO.md) debe estar al día y cada función del servicio con su línea de contexto.
 - `test_mapa_al_dia()` · L10 — prueba: mapa al dia
@@ -463,6 +518,7 @@ _(sin docstring de módulo)_
 - `avia-bank-sync/database/migrations/001_initial.sql` — AVIA Bank Sync — esquema inicial.
 - `avia-bank-sync/database/migrations/002_banco_estado.sql`
 - `avia-bank-sync/database/migrations/003_mercado_pago.sql`
+- `avia-bank-sync/database/migrations/004_bice.sql` — Banco BICE · Nuevo Portal Empresas (login por portal con RUT y clave).
 - `avia-bank-sync/scripts/backup.sh` — Respaldo cifrado de PostgreSQL (pg_dump | gzip | AES-256 con openssl).
 - `avia-bank-sync/scripts/generate-secrets.sh` — Genera los secretos locales (no se versionan). No sobrescribe archivos existentes.
 - `avia-bank-sync/scripts/preparar.sh` — Prepara la carpeta para lanzarla desde Container Manager (Proyecto): crea secretos, .env y carpetas.

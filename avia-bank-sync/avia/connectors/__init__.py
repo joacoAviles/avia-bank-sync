@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from .base import BankConnector
 from .bancochile import BancoChilePortal
+from .bice import BicePortal
 from .mercadopago import MercadoPagoConnector
 from .portal import BancoEstadoPortal, ItauPortal
 from .ripley import RipleyPortal
@@ -16,6 +17,7 @@ REGISTRY: dict[str, type[BankConnector]] = {
     "ripley": RipleyPortal,
     "banco_estado": BancoEstadoPortal,
     "mercado_pago": MercadoPagoConnector,
+    "bice": BicePortal,
 }
 
 
